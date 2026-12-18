@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111918">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="大课间 15 分钟 · D+ 定稿">
+<meta property="og:image" content="https://srmemoryleak.github.io/envoice/cover.png">
+<title>大课间 15 分钟 · D+ 定稿 | Envoice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111918;color:#eef6f4;font:16px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center}
+main{width:min(1080px,92%);padding:30px 0;display:grid;grid-template-columns:1.24fr 1fr;align-items:center;gap:6%}
+img{width:100%;display:block;border-radius:5px}
+section{min-width:0}
+header,footer,.times,.controls{display:flex;justify-content:space-between;align-items:center}
+header{font-weight:650;font-size:18px;letter-spacing:-.5px}
+small,footer,.times{font-size:14px;color:#b3c5c1;font-weight:400;letter-spacing:0}
+h1{font-size:clamp(28px,3.1vw,42px);letter-spacing:.02em;margin:32px 0 6px;line-height:1.24}
+p{color:#b3c5c1;margin:0}
+.track{position:relative;height:66px;margin:24px 0 2px}
+#wave{display:flex;align-items:center;justify-content:space-between;height:100%}
+#wave i{width:.46%;background:#617673;border-radius:2px}
+#wave i.played{background:#b9e5ff}
+#cursor{position:absolute;top:0;bottom:0;width:2px;background:#def4ff}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.track:focus-within{outline:1px solid #b9e5ff;outline-offset:5px}
+.times{font-variant-numeric:tabular-nums}
+.controls{justify-content:center;gap:clamp(24px,4vw,52px);margin:18px 0 26px}
+button{background:none;border:none;color:inherit;cursor:pointer;padding:0;width:50px;height:50px;display:grid;place-items:center}
+button:hover,a:hover{color:white;filter:brightness(1.15)}
+#toggle{border-radius:50%;background:#c5e8ff;color:#12222c;width:72px;height:72px}
+svg{width:32px;height:32px;fill:currentColor}
+footer{border-top:1px solid #35413f;padding-top:16px}
+a{color:#c5e8ff;text-underline-offset:4px}
+#err{color:#ffd6cb}
+@media(max-width:800px){main{display:block;width:min(89%,470px);padding:20px 0 max(20px,env(safe-area-inset-bottom))}header{margin-top:20px}h1{margin-top:16px}.track{height:54px;margin-top:18px}.controls{margin:12px 0 20px;gap:34px}#toggle{width:64px;height:64px}}
+</style>
+<main>
+<img src="cover.png" width="1152" height="864" style="height:auto" alt="隔间门上的识别屏显示余次为零，一张卡落在地砖上">
+<section>
+<header>Envoice <small>ML 作品</small></header>
+<h1>大课间 15 分钟</h1>
+<p>D+ 定稿 · 五格现场</p>
+<audio controls preload="metadata" src="audio/break15-d-plus.m4a"></audio>
+<div id="player" hidden>
+<div class="track"><div id="wave"></div><div id="cursor"></div><input type="range" aria-label="播放进度" min="0" max="947" step="0.1" value="0"></div>
+<div class="times"><span id="clock">00:00</span><span>15:47</span></div>
+<div class="controls">
+<button aria-label="后退 15 秒" id="back"><svg viewBox="0 0 36 36"><path d="M17 5a14 14 0 1 0 9 2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 0v10l-8-5Z"/><text x="18" y="24" font-size="14" text-anchor="middle">15</text></svg></button>
+<button aria-label="播放" id="toggle"><svg viewBox="0 0 32 32"><path id="icon" d="M8 4v24L28 16Z"/></svg></button>
+<button aria-label="前进 15 秒" id="next"><svg viewBox="0 0 36 36"><path d="M19 5a14 14 0 1 1-9 2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 0v10l8-5Z"/><text x="18" y="24" font-size="14" text-anchor="middle">15</text></svg></button>
+</div></div>
+<p id="err" role="status"></p>
+<footer><span>AAC · 48 kHz · 立体声</span><a href="audio/break15-d-plus.m4a" download>下载 M4A</a></footer>
+</section>
+</main>
+<script src="wave.js"></script>
+<script>
+const $=s=>document.querySelector(s), a=$('audio'), slider=$('input'), key='envoice.break15.dplus'
+const bars=peaks.map(h=>{
+ const b=document.createElement('i')
+ b.style.height=h+'%'
+ return $('#wave').appendChild(b)
+})
+let resume=0
+try{resume=Number(localStorage.getItem(key))||0}catch{}
+function draw(t){
+ const f=t/947
+ slider.value=t
+ $('#cursor').style.left=f*100+'%'
+ $('#clock').textContent=[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')
+ slider.setAttribute('aria-valuetext',$('#clock').textContent)
+ bars.forEach((b,i)=>b.classList.toggle('played',i<bars.length*f))
+}
+function seek(t){
+ resume=Math.max(0,Math.min(t,947))
+ if(a.readyState) a.currentTime=resume
+ draw(resume)
+}
+function save(){
+ if(a.readyState)try{localStorage.setItem(key,a.ended?0:a.currentTime)}catch{}
+}
+function state(){
+ $('#icon').setAttribute('d',a.paused?'M8 4v24L28 16Z':'M7 5h6v22H7zM19 5h6v22h-6z')
+ $('#toggle').ariaLabel=a.paused?'播放':'暂停'
+}
+function fail(){ $('#err').textContent='暂时无法播放，请刷新页面或下载 M4A。' }
+a.onerror=fail
+if(a.error) fail()
+a.onplay=state
+a.onplaying=()=>$('#err').textContent=''
+a.onpause=()=>{state();save()}
+a.onended=()=>{save();state()}
+a.ontimeupdate=()=>{if(a.readyState){draw(a.currentTime);save()}}
+window.addEventListener('pagehide',save)
+$('#toggle').onclick=()=>a.paused?a.play().catch(fail):a.pause()
+slider.oninput=()=>seek(+slider.value)
+$('#next').onclick=()=>seek(+slider.value+15)
+$('#back').onclick=()=>seek(+slider.value-15)
+if(resume>=946)resume=0
+a.onloadedmetadata=()=>seek(resume)
+seek(resume)
+if('mediaSession' in navigator && 'MediaMetadata' in window){
+ navigator.mediaSession.metadata=new MediaMetadata({title:'大课间 15 分钟 · D+',artist:'ML',album:'Envoice',artwork:[{src:'cover.png',type:'image/png'}]})
+}
+a.controls=false
+$('#player').hidden=false
+</script>
+</html>
